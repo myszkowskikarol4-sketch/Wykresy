@@ -16,11 +16,20 @@ LAYOUT: trzy pełnoekranowe sekcje przewijane z góry na dół, zegarek zmienia 
 */
 :root{color-scheme:dark;--bg:#04070d;--deep:#071733;--blue:#0d47b3;--sky:#4f8dff;--ink:#eef2f8;--mute:#9aa8bf;--line:rgba(160,185,230,.18);--silver:#d9dee6}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-snap-type:y proximity;scroll-padding-top:0}
+html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;
-  background:radial-gradient(120% 80% at 70% 0%,#0b2a63 0%,transparent 60%),linear-gradient(180deg,#061024 0%,#04070d 45%,#020308 100%) fixed;background-color:var(--bg)}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  background:#010206}
+/* woda: kolor zależny od głębokości, światło z powierzchni i promienie */
+#sea{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#0f4f9e,#06224c 60%,#031024)}
+#sea i{position:absolute;inset:0;display:block}
+.surf{background:radial-gradient(90% 55% at 50% -12%,rgba(150,215,255,.55),rgba(80,160,255,.12) 45%,transparent 70%)}
+.rays{inset:-20% -10% 0;background:repeating-linear-gradient(102deg,rgba(170,220,255,.075) 0 1.4%,transparent 1.4% 4.5%,rgba(170,220,255,.04) 4.5% 5.2%,transparent 5.2% 9%);
+  -webkit-mask:linear-gradient(180deg,#000 0%,transparent 75%);mask:linear-gradient(180deg,#000 0%,transparent 75%);animation:sway 14s ease-in-out infinite alternate;transform-origin:50% 0}
+.snow{background-image:radial-gradient(1px 1px at 20% 30%,rgba(200,225,255,.5),transparent),radial-gradient(1px 1px at 70% 60%,rgba(200,225,255,.4),transparent),radial-gradient(1.5px 1.5px at 40% 80%,rgba(200,225,255,.35),transparent),radial-gradient(1px 1px at 85% 20%,rgba(200,225,255,.4),transparent);background-size:240px 240px;opacity:0}
+@keyframes sway{from{transform:skewX(-4deg) translateX(-2%)}to{transform:skewX(4deg) translateX(2%)}}
+@media(prefers-reduced-motion:reduce){.rays{animation:none}}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
 h1,h2{font-size:clamp(38px,5.4vw,68px)}
 h3{font-size:26px}
@@ -30,12 +39,29 @@ header{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;
   padding:14px max(5vw,16px);background:linear-gradient(180deg,rgba(2,4,9,.85),rgba(2,4,9,0));}
 .logo{display:flex;align-items:center;gap:10px;font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;text-decoration:none}
 .logo svg{width:28px;height:28px}
-nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-nav a{text-decoration:none;font-size:14px;color:var(--mute);padding:10px 12px;border-radius:999px;min-height:44px;display:flex;align-items:center;transition:color .3s,background .3s}
-nav a:hover,nav a.on{color:var(--ink);background:rgba(79,141,255,.14)}
-nav a:focus-visible,.btn:focus-visible,.dots a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
-main{position:relative;z-index:1}
-.sec{min-height:100vh;min-height:100svh;scroll-snap-align:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;
+/* menu schowane w rogu */
+.mbtn{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(4,10,24,.6);backdrop-filter:blur(8px);cursor:pointer;color:var(--ink);transition:border-color .3s,background .3s}
+.mbtn:hover{border-color:rgba(79,141,255,.6)}
+.mbtn span{position:absolute;left:14px;right:14px;height:1.5px;background:currentColor;border-radius:2px;transition:transform .5s cubic-bezier(.7,0,.2,1),opacity .3s}
+.mbtn span:nth-child(1){top:18px}.mbtn span:nth-child(2){top:23px;left:20px}.mbtn span:nth-child(3){top:28px}
+.mbtn[aria-expanded=true] span:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.mbtn[aria-expanded=true] span:nth-child(2){opacity:0}
+.mbtn[aria-expanded=true] span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+#menu{position:fixed;top:74px;right:max(5vw,16px);z-index:11;width:min(340px,calc(100vw - 32px));padding:10px;border-radius:22px;
+  background:rgba(4,10,24,.82);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.5);
+  transform-origin:top right;transform:scale(.6) translateY(-10px);opacity:0;visibility:hidden;
+  transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,visibility 0s .55s}
+#menu.open{transform:none;opacity:1;visibility:visible;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#menu a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-decoration:none;padding:14px 16px;border-radius:14px;min-height:48px;
+  font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;opacity:0;transform:translateX(16px);transition:opacity .4s,transform .5s,background .3s}
+#menu.open a{opacity:1;transform:none}
+#menu.open a:nth-child(2){transition-delay:.06s}#menu.open a:nth-child(3){transition-delay:.12s}
+#menu a small{font:500 13px Inter,sans-serif;color:var(--mute);white-space:nowrap}
+#menu a:hover,#menu a.on{background:rgba(79,141,255,.14)}
+#menu a.on small{color:var(--sky)}
+.mbtn:focus-visible,#menu a:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+main{position:relative;z-index:2}
+.sec{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;
   padding:96px max(5vw,16px) 64px;max-width:1400px;margin:0 auto}
 .copy{display:grid;gap:22px;max-width:540px}
 .sec.r .copy{grid-column:2;justify-self:end}
@@ -71,29 +97,29 @@ form .full{grid-column:1/-1}
 input,select{font:16px Inter,sans-serif;color:var(--ink);background:#060d1c;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;width:100%}
 .note{font-size:13px;color:var(--mute)}
 #ok{font-size:14px;color:#9cc3ff;min-height:1.4em}
-.dots{position:fixed;right:max(2vw,10px);top:50%;transform:translateY(-50%);z-index:10;display:grid;gap:6px}
-.dots a{width:44px;height:44px;display:grid;place-items:center}
-.dots a::after{content:"";width:9px;height:9px;border-radius:50%;border:1px solid var(--silver);transition:background .3s,transform .3s}
-.dots a.on::after{background:var(--sky);border-color:var(--sky);transform:scale(1.35)}
-.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s ease,transform 1s ease}
-.reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
-footer{position:relative;z-index:1;padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;background:#020308}
+/* głębokościomierz */
+.gauge{position:fixed;right:max(2.2vw,14px);top:50%;transform:translateY(-50%);z-index:3;height:46vh;width:60px;pointer-events:none;color:var(--mute);font-size:12px}
+.gauge::before{content:"";position:absolute;right:6px;top:0;bottom:0;width:1px;background:linear-gradient(rgba(160,200,255,.5),rgba(160,200,255,.08))}
+.gauge b{position:absolute;right:0;top:0;display:flex;align-items:center;gap:8px;transform:translateY(-50%);font-weight:500;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gauge b::after{content:"";width:13px;height:13px;border-radius:50%;background:var(--sky);box-shadow:0 0 14px var(--sky)}
+.reveal{opacity:0;transform:translateY(60px);filter:blur(6px);transition:opacity 1.6s cubic-bezier(.2,.7,.2,1),transform 1.6s cubic-bezier(.2,.7,.2,1),filter 1.6s}
+.reveal.in{opacity:1;transform:none;filter:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;filter:none;transition:none}}
+footer{position:relative;z-index:2;padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;background:#020308}
 .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:6px}
 .hint i{width:1px;height:34px;background:linear-gradient(var(--sky),transparent);animation:drop 2.2s ease-in-out infinite}
 @keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 #s1{position:relative}
 .no3d #gl{display:none}
+.lumen{color:#bfe6ff;text-shadow:0 0 calc(var(--d,0)*18px) rgba(120,200,255,.9)}
 @media(max-width:900px){
   .sec{grid-template-columns:minmax(0,1fr);align-items:end;padding-top:46vh}
   .sec.r .copy{grid-column:1}
   .copy{max-width:none;padding:20px;border-radius:20px;background:linear-gradient(180deg,rgba(3,7,16,.55),rgba(3,7,16,.9));backdrop-filter:blur(6px)}
-  .dots{display:none}
+  .gauge{display:none}
   .hint{display:none}
-  nav a{padding:10px 8px;font-size:13px}
 }
 @media(max-width:600px){
-  header{flex-direction:column;align-items:flex-start;gap:4px;padding-top:10px}
   .sec{padding-top:52vh}
   .stats b{font-size:26px}
   form{grid-template-columns:minmax(0,1fr)}
@@ -103,23 +129,21 @@ footer{position:relative;z-index:1;padding:28px max(5vw,16px);border-top:1px sol
 </style>
 </head>
 <body>
+<div id="sea" aria-hidden="true"><i class="surf"></i><i class="rays"></i><i class="snow"></i></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <header>
   <a class="logo" href="#s1" aria-label="Projekt XYZ — początek">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#d9dee6" stroke-width="1.5"/><circle cx="16" cy="16" r="10" fill="#0d47b3"/><path d="M16 4.5 19 9h-6z" fill="#eef2f8"/><path d="M16 16V9.5M16 16l4 2.5" stroke="#eef2f8" stroke-width="1.6" stroke-linecap="round"/></svg>
     XYZ
   </a>
-  <nav aria-label="Sekcje">
-    <a href="#s1" data-s="s1">Czas warty twojego życia</a>
-    <a href="#s2" data-s="s2">Luksus posiadania</a>
-    <a href="#s3" data-s="s3">Nasza oferta</a>
-  </nav>
+  <button class="mbtn" id="mbtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
 </header>
-<div class="dots" aria-label="Szybka nawigacja">
-  <a href="#s1" data-s="s1" aria-label="Czas warty twojego życia"></a>
-  <a href="#s2" data-s="s2" aria-label="Luksus posiadania"></a>
-  <a href="#s3" data-s="s3" aria-label="Nasza oferta"></a>
-</div>
+<nav id="menu" aria-label="Sekcje">
+  <a href="#s1" data-s="s1">Czas warty twojego życia<small>0 m</small></a>
+  <a href="#s2" data-s="s2">Luksus posiadania<small>150 m</small></a>
+  <a href="#s3" data-s="s3">Nasza oferta<small>300 m</small></a>
+</nav>
+<div class="gauge" aria-hidden="true"><b id="gv">0 m</b></div>
 
 <main>
   <section class="sec" id="s1">
@@ -144,7 +168,7 @@ footer{position:relative;z-index:1;padding:28px max(5vw,16px);border-top:1px sol
     <div class="copy reveal">
       <p class="kicker">Rzemiosło, które się dziedziczy</p>
       <h2>Luksus posiadania</h2>
-      <p class="lead">Luksus to nie metka — to ciężar stali na nadgarstku, cichy klik obrotowego bezela i tarcza, która świeci, gdy wokół zapada ciemność.</p>
+      <p class="lead">Luksus to nie metka — to ciężar stali na nadgarstku, cichy klik obrotowego bezela i tarcza, która <span class="lumen">świeci, gdy wokół zapada ciemność</span>.</p>
       <ul class="feat">
         <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#0b1830" stroke="#4f8dff"/><circle cx="20" cy="20" r="11" fill="none" stroke="#d9dee6" stroke-width="3" stroke-dasharray="1.5 2.2"/></svg><div><strong>Ceramiczny bezel 120 kliknięć</strong><small>Jednokierunkowy, odporny na zarysowania i blaknięcie kolorów.</small></div></li>
         <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#0b1830" stroke="#4f8dff"/><path d="M11 25 20 10l9 15z" fill="none" stroke="#d9dee6" stroke-width="2"/></svg><div><strong>Stal 904L i szafirowe szkło</strong><small>Koperta 41 mm polerowana ręcznie, szkło z powłoką antyrefleksyjną.</small></div></li>
@@ -205,17 +229,44 @@ document.getElementById('f').addEventListener('submit',e=>{
   ok.textContent=`Dziękujemy, ${n}. To wersja demonstracyjna — zgłoszenie nie zostało wysłane.`;
 });
 
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* nawigacja i odsłanianie */
 const secs=[...document.querySelectorAll('.sec')];
 const links=[...document.querySelectorAll('[data-s]')];
 const io=new IntersectionObserver(es=>{es.forEach(en=>{
-  if(en.isIntersecting){en.target.querySelector('.reveal')?.classList.add('in');
-    if(en.intersectionRatio>.45)links.forEach(a=>a.classList.toggle('on',a.dataset.s===en.target.id));}
-})},{threshold:[.2,.5]});
+  en.target.querySelector('.reveal')?.classList.toggle('in',en.isIntersecting);
+  if(en.isIntersecting&&en.intersectionRatio>.45)links.forEach(a=>a.classList.toggle('on',a.dataset.s===en.target.id));
+})},{threshold:[.15,.5]});
 secs.forEach(s=>io.observe(s));
 
+const mbtn=document.getElementById('mbtn'),menu=document.getElementById('menu');
+const setMenu=o=>{menu.classList.toggle('open',o);mbtn.setAttribute('aria-expanded',o);mbtn.setAttribute('aria-label',o?'Zamknij menu':'Otwórz menu');if(o)menu.querySelector('a').focus({preventScroll:true})};
+mbtn.addEventListener('click',()=>setMenu(!menu.classList.contains('open')));
+menu.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+document.addEventListener('click',e=>{if(menu.classList.contains('open')&&!menu.contains(e.target)&&!mbtn.contains(e.target))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){setMenu(false);mbtn.focus()}});
+
+/* głębokość: 0 na powierzchni, 1 na dnie strony; wygładzana */
+const sea=document.getElementById('sea'),surf=sea.children[0],rays=sea.children[1],snow=sea.children[2],gv=document.getElementById('gv'),gauge=document.querySelector('.gauge'),root=document.documentElement;
+const footer=document.querySelector('footer');
+let depth=0,dTarget=0;
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const rgb=c=>`rgb(${c.join(',')})`;
+const TOP=[[15,79,158],[6,34,76],[3,10,24]],MID=[[6,34,76],[3,14,34],[1,4,10]],BOT=[[3,16,40],[1,6,16],[0,1,4]];
+function seaTick(){
+  const max=Math.max(1,root.scrollHeight-innerHeight-footer.offsetHeight);
+  dTarget=Math.min(1,Math.max(0,scrollY/max));
+  depth+=(dTarget-depth)*(reduce?1:.06);
+  const d=depth,t=d*3,a=mix(TOP[0],TOP[1],Math.min(1,d*1.6)),b=mix(MID[0],MID[2],d),c=mix(BOT[0],BOT[2],d);
+  sea.style.background=`linear-gradient(180deg,${rgb(a)},${rgb(b)} 60%,${rgb(c)})`;
+  surf.style.opacity=Math.max(0,1-d*1.7);rays.style.opacity=Math.max(0,1-d*2);snow.style.opacity=Math.min(1,d*1.8);
+  snow.style.backgroundPosition=`0 ${-scrollY*.15}px`;
+  gv.textContent=Math.round(d*300)+' m';gv.style.top=(d*100)+'%';
+  root.style.setProperty('--d',d.toFixed(3));
+  requestAnimationFrame(seaTick);
+}
+
 /* scena 3D */
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function start3D(){
   const T=window.THREE;if(!T){document.body.classList.add('no3d');return}
   const canvas=document.getElementById('gl');
@@ -234,7 +285,7 @@ function start3D(){
   panel(0xffffff,0,10,4,14,4);panel(0x9cc3ff,-12,2,6,4,10);panel(0xffffff,10,-2,8,3,12);panel(0x23324f,0,-10,-4,20,6);
   const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(env,.04).texture;
 
-  scene.add(new T.AmbientLight(0x6b86c0,.35));
+  const amb=new T.AmbientLight(0x6b86c0,.35);scene.add(amb);
   const key=new T.DirectionalLight(0xffffff,1.6);key.position.set(3,4,5);scene.add(key);
   const rim=new T.DirectionalLight(0x4f8dff,1.4);rim.position.set(-4,-1,-3);scene.add(rim);
 
@@ -242,7 +293,8 @@ function start3D(){
   const S=1024,C=S/2;
   const mk=()=>{const c=document.createElement('canvas');c.width=c.height=S;return c};
   const dialC=mk(),bezC=mk();
-  const dialT=new T.CanvasTexture(dialC),bezT=new T.CanvasTexture(bezC);
+  const lumC=mk();
+  const dialT=new T.CanvasTexture(dialC),bezT=new T.CanvasTexture(bezC),lumT=new T.CanvasTexture(lumC);lumT.encoding=T.sRGBEncoding;
   dialT.encoding=bezT.encoding=T.sRGBEncoding;
   dialT.anisotropy=bezT.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const lume='#f2f0e6',rimC='#cfd5de';
@@ -260,8 +312,12 @@ function start3D(){
     for(let i=0;i<60;i++){x.lineWidth=i%5?3:6;x.beginPath();x.moveTo(0,-C+14);x.lineTo(0,-C+(i%5?40:48));x.stroke();x.rotate(Math.PI/30)}
     x.restore();
     /* indeksy */
-    const R=C-118;
+    const R=C-118,L=lumC.getContext('2d');
+    L.fillStyle='#000';L.fillRect(0,0,S,S);
     for(let h=0;h<12;h++){
+      if(h!==3){const a=h*Math.PI/6;L.save();L.translate(C+Math.sin(a)*R,C-Math.cos(a)*R);L.rotate(a);L.fillStyle='#bfe8ff';L.shadowColor='#4fb6ff';L.shadowBlur=40;L.beginPath();
+        if(h===0){L.moveTo(-46,-34);L.lineTo(46,-34);L.lineTo(0,42);L.closePath()}else if(h===6||h===9)L.rect(-14,-47,28,94);else L.arc(0,0,30,0,7);
+        L.fill();L.fill();L.restore();}
       const a=h*Math.PI/6;x.save();x.translate(C+Math.sin(a)*R,C-Math.cos(a)*R);x.rotate(a);
       x.fillStyle=lume;x.strokeStyle=rimC;x.lineWidth=7;x.beginPath();
       if(h===0){x.moveTo(-50,-38);x.lineTo(50,-38);x.lineTo(0,46);x.closePath()}
@@ -280,7 +336,7 @@ function start3D(){
     x.fillText('ABYSSAL',C,C+150);
     x.font='500 24px Inter, Arial, sans-serif';x.fillStyle='#9cc3ff';x.fillText('300 m = 1000 ft',C,C+190);
     x.fillStyle=m.num;x.globalAlpha=.75;x.font='500 19px Inter, Arial, sans-serif';x.fillText('AUTOMATIC · CHRONOMETER',C,C+228);x.globalAlpha=1;
-    dialT.needsUpdate=true;
+    dialT.needsUpdate=true;lumT.needsUpdate=true;
   }
   const rin=.8,rout=1.04,ri=C*rin/rout;
   function drawBezel(m){
@@ -307,8 +363,8 @@ function start3D(){
   /* materiały */
   const steel=new T.MeshStandardMaterial({color:0xdde2e8,metalness:1,roughness:.18});
   const brushed=new T.MeshStandardMaterial({color:0xc9ced6,metalness:1,roughness:.42});
-  const lumeM=new T.MeshStandardMaterial({color:0xf2f0e6,metalness:.2,roughness:.4,emissive:0x5b8fff,emissiveIntensity:.08});
-  const dialM=new T.MeshStandardMaterial({map:dialT,metalness:.35,roughness:.38});
+  const lumeM=new T.MeshStandardMaterial({color:0xf2f0e6,metalness:.2,roughness:.4,emissive:0x8fd4ff,emissiveIntensity:.05});
+  const dialM=new T.MeshStandardMaterial({map:dialT,metalness:.35,roughness:.38,emissiveMap:lumT,emissive:0xffffff,emissiveIntensity:0});
   const bezM=new T.MeshStandardMaterial({map:bezT,metalness:.25,roughness:.12,transparent:true});
 
   const watch=new T.Group();scene.add(watch);
@@ -360,6 +416,10 @@ function start3D(){
   const dotC=document.createElement('canvas');dotC.width=dotC.height=64;{const x=dotC.getContext('2d'),g=x.createRadialGradient(32,32,4,32,32,30);g.addColorStop(0,'rgba(180,210,255,.9)');g.addColorStop(1,'rgba(180,210,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
   const bubbles=new T.Points(bg,new T.PointsMaterial({size:.09,map:new T.CanvasTexture(dotC),transparent:true,depthWrite:false,opacity:.55}));
   scene.add(bubbles);
+  const hC=document.createElement('canvas');hC.width=hC.height=256;{const x=hC.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(90,170,255,.9)');g.addColorStop(.35,'rgba(40,110,255,.35)');g.addColorStop(1,'rgba(20,60,200,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}
+  const halo=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(hC),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));
+  halo.scale.set(5,5,1);scene.add(halo);
+  const glow=new T.PointLight(0x6fbaff,0,6);scene.add(glow);
 
   applyModel=m=>{drawDial(m);drawBezel(m)};
   let saved=0;try{saved=+localStorage.getItem('xyz-model')||0}catch(e){}
@@ -376,16 +436,24 @@ function start3D(){
   addEventListener('resize',size);size();
   const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
   function frame(){
-    const max=Math.max(1,document.documentElement.scrollHeight-innerHeight-document.querySelector('footer').offsetHeight);
-    const p=Math.min(1,Math.max(0,scrollY/max))*2,i=Math.min(1,Math.floor(p)),t=ease(p-i);
+    const d=depth,p=d*2,i=Math.min(1,Math.floor(p)),t=ease(p-i);
     const K=innerWidth<=900?KFm:KF,a=K[i],b=K[Math.min(2,i+1)];
     const halfH=Math.tan(cam.fov*Math.PI/360)*cam.position.z,halfW=halfH*cam.aspect;
     const tgt={};for(const k in cur)tgt[k]=a[k]+(b[k]-a[k])*t;
     tgt.x*=halfW;tgt.y*=halfH;tgt.s*=Math.min(1,halfW/1.9);
-    const f=first||reduce?1:.08;first=false;
+    const f=first||reduce?1:.07;first=false;
     for(const k in cur)cur[k]+=(tgt[k]-cur[k])*f;
     watch.position.set(cur.x,cur.y,0);watch.scale.setScalar(cur.s);
-    watch.rotation.set(cur.rx+my*.25,cur.ry+mx*.35,cur.rz);
+    watch.rotation.set(cur.rx+my*.25,cur.ry+mx*.35+(reduce?0:Math.sin(performance.now()/2600)*.04),cur.rz);
+    watch.position.y+=reduce?0:Math.sin(performance.now()/1900)*.03;
+    /* im głębiej, tym ciemniej wokół i jaśniej świeci zegarek */
+    const g2=d*d*(3-2*d);
+    key.intensity=1.6*(1-.85*g2);amb.intensity=.35*(1-.75*g2);rim.intensity=1.4+g2*1.6;
+    steel.envMapIntensity=brushed.envMapIntensity=1-.75*g2;
+    dialM.emissiveIntensity=g2*2.4;lumeM.emissiveIntensity=.05+g2*2.2;
+    halo.position.set(cur.x,cur.y,-.6);halo.scale.setScalar(cur.s*(4.2+g2*1.6));halo.material.opacity=.08+g2*.75;
+    glow.position.set(cur.x,cur.y,1.4);glow.intensity=g2*2.2;
+    bubbles.material.opacity=.55-.25*g2;
     const now=new Date(),sec=now.getSeconds()+(reduce?0:now.getMilliseconds()/1000),mn=now.getMinutes()+sec/60,hr=now.getHours()%12+mn/60;
     hS.rotation.z=-sec/60*Math.PI*2;hM.rotation.z=-mn/60*Math.PI*2;hH.rotation.z=-hr/12*Math.PI*2;
     for(let j=0;j<N;j++){pos[j*3+1]+=spd[j];pos[j*3]+=Math.sin((pos[j*3+1]+j)*.8)*.002;if(pos[j*3+1]>5)pos[j*3+1]=-5}
@@ -396,6 +464,7 @@ function start3D(){
 }
 const s=document.createElement('script');
 s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+requestAnimationFrame(seaTick);
 s.onload=start3D;s.onerror=()=>document.body.classList.add('no3d');
 document.body.appendChild(s);
 }
